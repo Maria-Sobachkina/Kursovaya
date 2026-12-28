@@ -4,7 +4,7 @@
   "app_version": "1.4.0",
   "id": "ee6c4f06-5f63-4989-b8a8-78e1c16129b0",
   "elf": {
-    "path": "../../../../../../../../Laboratory_Practice/build_F429ZI/STM32F429ZI.elf"
+    "path": "../build_F429ZI/STM32F429ZI.elf"
   },
   "viewer": {
     "viewport_width_ms": 200000.0
@@ -54,7 +54,8 @@
       "color": "#B8E0433B"
     },
     {
-      "name": "current_servo_speed_deg_per_ms",
+      "name": "current_servo_speed",
+      "tracked_name": "current_servo_speed_deg_per_ms",
       "address": "0x20000040",
       "type": "f32",
       "color": "#66F28C17"
@@ -145,9 +146,10 @@
       ]
     },
     {
-      "name": "new sampling group",
+      "name": "Графики",
       "trigger": {
-        "source": "light_percent"
+        "source": "light_percent",
+        "slope": "either"
       },
       "plots": [
         {
@@ -178,16 +180,11 @@
           ]
         },
         {
-          "name": "light",
-          "series": [
-            {
-              "variable": "light_percent"
-            }
-          ]
+          "name": "new plot0",
+          "visible": false
         },
         {
-          "name": "new plot",
-          "visible": false,
+          "name": "Задаваемый угол с потенциометра",
           "series": [
             {
               "variable": "target_angle"
@@ -195,31 +192,34 @@
           ]
         },
         {
-          "name": "new plot0",
-          "visible": false
-        },
-        {
-          "name": "new plot3",
-          "visible": false,
+          "name": "Освещенность (%)",
           "series": [
             {
-              "variable": "current_angle"
+              "variable": "light_percent"
             }
           ]
         },
         {
-          "name": "speed",
+          "name": "Скорость движения сервопривода",
           "series": [
             {
               "variable": "current_angle",
               "visible": false
             },
             {
-              "variable": "current_servo_speed_deg_per_ms"
+              "variable": "current_servo_speed"
             },
             {
               "variable": "servo_speed_deg_per_ms",
               "visible": false
+            }
+          ]
+        },
+        {
+          "name": "угол сервопривода",
+          "series": [
+            {
+              "variable": "current_angle"
             }
           ]
         }

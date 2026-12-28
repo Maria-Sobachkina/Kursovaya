@@ -1,80 +1,98 @@
-- [Описание на русском](#ru_description)  
-      - [Список поддерживаемых контроллеров](#mk_list_ru)  
-      - [Описание файлов](#file_ru_description)
-***
-- [Description in English](#en_description)  
-      - [List of supported controllers](#mk_list_en)  
-      - [File description](#file_en_description)  
-<br/>
+# Курсовой проект по разработке системы автоматического управления жалюзи
 
-## <a name="ru_description"></a> Лабораторный практикум по программированию микроконтроллеров
-Здесь будет находится стартовый проект для программирования лабораторного стенда Nucleo-144 на базе микроконтроллера STM32F429ZIT6. Помимо этого, данный проект позволяет программировать микроконтроллеры других серий.
-#### <a name="mk_list_ru"></a> Список поддерживаемых контроллеров
-- STM32F446RE        (Target series -> STM32F446 | Target version -> RE)
-- STM32F429ZI        (Target series -> STM32F429 | Target version -> ZI)
-- STM32F411VE/CE/RE  (Target series -> STM32F411 | Target version -> VE/CE/RE)
-- STM32F407VE        (Target series -> STM32F407 | Target version -> VE)
-- STM32F103C8        (Target series -> STM32F103 | Target version -> C8)
-- STM32F103C6        (Target series -> STM32F103 | Target version -> C6)
+## Содержание
+- [Описание репозитория](#описание-репозитория)
+  - [Введение](#введение)
+  - [Подготовка окружения](#подготовка-окружения)
+  - [Разбор задания](#разбор-задания)
+  - [Описание работы системы](#описание-работы-системы)
+    - [Режимы работы](#режимы-работы)
+    - [Управление и индикация](#управление-и-индикация)
+    - [Подключение к плате NUCLEO-F429ZI](#подключение-к-плате-NUCLEO-F429ZI)
+    - [Используемая периферия](#используемая-периферия)
+    - [Разбор директорий и файлов репозитория](#разбор-директорий-и-файлов-репозитория)
+      - [Software](#software)
+      - [MCUViewer](#mcuviewer)
+      - [Docs](#docs)
+      - [Demo](#demo)
+- [Инструкция по работе с репозиторием](#инструкция-по-работе-с-репозиторием)
 
-#### <a name="file_ru_description"></a> Описание файлов содержащихся в проекте  
+---
 
-**Makefile** - не имеет расширения, является инструкцией для сборщика. В нём уже прописано всё необходимое для работы с микроконтроллерами представленными выше, за исключением исполняемых файлов проекта. 
+## Описание репозитория
 
-> - Для каждого нового исполняемого файла в проекте потребуется прописывать дирректорию, в которойй он нахоится. Это можно сделать в блоке **C sources** в переменной *C_SOURCES*.
-> - **TARGET_SERIES** указывает на серию микроконтроллера. В этом поле необходимо записывать серию и номер микроконтроллера, например STM32F103, STM32F407, STM32F411, STM32F446. По умолчанию поле заполняется значением "**STM32F429**". Чтобы переключить сборку под другую серию микроконтроллера необходимо заполнить это поле соответствующим названием из [списка поддерживаемых контроллеров](#mk_list_ru).
-> - **TARGET_VERSION** указывает на версию микроконтроллера. В этом поле необходимо записывать версию микроконтроллера, например RE, VE, ZI, CE, C8, C6. По умолчанию поле заполняется значением "*ZI*". Чтобы переключить сборку под другую версию микроконтроллера необходимо заполнить это поле соответствующим названием из [списка поддерживаемых контроллеров](#mk_list_ru).
-> - Строка 31 указывает на директорию, в которую будет собираться проект (*BUILD_DIR*). По умолчанию имеет значение "*build*".
-> - В строке 254 прописывается инструкция для загрузки исполняемых файлов в память микроконтроллера с помощью *openOCD*  
-> Загрузка осуществляется с помощью следующей инструкции:  
-> **flash: all**  
-> **openocd -f interface/stlink.cfg -f target/$(*TRGT_CFG*).cfg -c "program $(*BUILD_DIR*)/$(*TARGET*).elf verify reset exit"**
+### Введение
+В данном репозитории собраны материалы по курсовому проекту **программно-аппаратного комплекса автоматизированного управления жалюзи** (ОКПД 2: `26.20.30.150`) на базе микроконтроллера **STM32F429** (отладочная плата **NUCLEO-F429ZI**, работа на регистрах CMSIS). Разработчик: Догаева Мария (группа 8Е41, ОАР ИШИТР), руководитель/заказчик: Поберезкин Никита Иванович.
 
-**NAME.svd** - для каждого устройства уникален, находится в папках с устройствами, имеет расширение .svd, необходим для просмотра памяти устройства через VSCode.
+Здесь представлены:
+* **Программная реализация** — исходный код прошивки с поддержкой автоматического, ручного и защитного режимов, а также режима настройки параметров;
+* **Конфигурация мониторинга** — файл проекта для MCUViewer (`Control.mcuv`);
+* **Конструкторская документация** — пояснительная записка, схемы и диаграммы в каталоге `Docs/`;
+* **Демонстрация** — видеообзор работы готового устройства в каталоге `Demo/`.
 
-**startup_stm32fYYxx.s** - имеет расшщирение .s, является ассемблерным фалом, в котором прописаны все возможные вектора прерываний для микроконтроллеров приведенных выше. Он необходим для отслеживания прерываний и вызова их обработчиков.  
+### Подготовка окружения
+> Перед сборкой и прошивкой убедитесь, что настроены компилятор ARM GCC, Make, OpenOCD и среда разработки. Пояснительная записка и проектные материалы размещены в каталоге [`Docs`](./Docs).
 
-**CMSIS/Include** - папка содержащая заголовочные файлы, необходимые для корректной работы ядра микроконтролла.
+### Разбор задания
+* **Техническое задание и пояснительная записка:** [`Course_work_CMPT.pdf`](./Docs/Course_work_CMPT.pdf).
+* **Ключевые требования:** диапазон освещённости `0–100 %` (АЦП `0–4095`), период опроса `≤ 100 мс`, время реакции `≤ 200 мс`, сервопривод **SG90** (`0–90°`, скорость `0,15–0,55 град/мс`), порог длинного нажатия кнопок `2000 мс`.
 
-**CMSIS/Devices** - содержит папки, которые имеют имена соответствующие названиям серии микроконтроллеров. В свою очередь эти директории подразделяются на **Inc** и **Src**.<br/> 
-> - В **Src** находятся исполняемые файлы, один из которых описан ннже **system_stm32fYxx.c**.<br/>
-> - В **Inc** находятся загаловочные файлы, необходимые для работы с устройствами входящими в состав микроконтроллера (*Периферией*). ***В этих файлах прописываются все директивы препроцессоров, необходимые для работы с микроконтроллерами***
-<br/>
+## Описание работы системы
 
-**system_stm32fYxx.c** - файл с описанием настроек системы. В данном файле находится описание двух функций SystemInit() и SystemCoreClockUpdate(), котрые необходимы для корректной настройки тактирования ядра и для аппаратного вычисления чисел с плавающей точкой (*только для контроллеров, в которых присутствует аппаратный FPU*).
+Прошивка управляет сервоприводом **SG90** по ШИМ на базе **STM32F429** (CMSIS) с учётом показаний фоторезистора и потенциометров через АЦП + DMA.
 
-## <a name="en_description"></a> Microcontroller Programming Lab Workshop
-Here will be the starting project for programming the Nucleo-144 lab bench based on the STM32F429ZIT6 microcontroller. In addition, this project allows you to program microcontrollers of other series.
+### Режимы работы
+* **Автоматический (`AUTO_MODE`)** — регулирование положения жалюзи по освещённости с учётом опорного значения и зоны нечувствительности (`5 %`).
+* **Ручной (`MANUAL_MODE`)** — задание угла (`0–90°`) потенциометром ручного управления.
+* **Защитный (`PROTECT_MODE`)** — при превышении порога освещённости (настраиваемый диапазон `30–70 %`) жалюзи переходят в заданный угол прикрытия (`20–70°`, переменная `protect_angle`); при снижении до `(порог − 5 %)` и ниже возвращаются в `0°`.
+* **Режим настройки (`SETTINGS_ON`)** — изменение выбранного параметра (`порог` / `положение` / `скорость`) потенциометром.
+* **Выключение (`SYSTEM_OFF`)** — отключение логики управления, индикации и снятие ШИМ.
 
-#### <a name="mk_list_en"></a> List of supported controllers
-- STM32F446RE        (Target series -> STM32F446 | Target version -> RE)
-- STM32F429ZI        (Target series -> STM32F429 | Target version -> ZI)
-- STM32F411VE/CE/RE  (Target series -> STM32F411 | Target version -> VE/CE/RE)
-- STM32F407VE        (Target series -> STM32F407 | Target version -> VE)
-- STM32F103C8        (Target series -> STM32F103 | Target version -> C8)
-- STM32F103C6        (Target series -> STM32F103 | Target version -> C6)
+### Управление и индикация
+* **Кнопка 1 (`PB0`):** короткое нажатие — переключение `AUTO_MODE` → `MANUAL_MODE` → `PROTECT_MODE`; долгое нажатие (`≥ 2000 мс`) — включение/выключение системы.
+* **Кнопка 2 (`PB1`):** короткое нажатие — выбор параметра (`порог` → `положение` → `скорость`); долгое нажатие (`≥ 2000 мс`) — вход/выход из режима настройки.
+* **Потенциометры:** ручное управление (`PC0`) и изменение параметров в режиме настройки (`PC3`).
+* **Светодиодная индикация:** `PB2` (включённая система), `PB5` (автоматический режим), `PB6` (ручной режим), `PB8` (защитный режим), `PB9` (режим настройки; при настройке также используется световая индикация номера параметра).
 
-#### <a name="file_en_description"></a> Description of files contained in the project     
-**Makefile** - has no extension, it is an instruction for the builder/compiler. It already contains everything you need to work with the microcontrollers presented above, with the exception of project executables. 
+### Подключение к плате NUCLEO-F429ZI
 
-> - For each new executable file in the project, you will need to specify the directory in which it is stored. This can be done in the **C sources** block in the *C_SOURCES* variable.
-> - **TARGET_SERIES** indicates the microcontroller series. In this field, you must write the series and number of the microcontroller, for example, STM32F103, STM32F407, STM32F411, STM32F446. By default, the value "*STM32F429*" is specified in the field. To switch the assembly to a microcontroller of a different series, you must enter the appropriate name in this field from the [list of supported controllers](#mk_list_en).
-> - **TARGET_VERSION** indicates the version of the microcontroller. In this field, you must record the version of the microcontroller, for example RE, VE, ZI, CE, C8, C6. By default, the field is filled with the value "*ZI*". To switch the assembly to a different version of the microcontroller, fill in this field with the appropriate name from the [list of supported controllers](#mk_list_en).
-> - Line 31 indicates the directory where the project will be built (*BUILD_DIR*). The default value is "*build*".
-> - Line 228 contains instructions for loading executable files into the microcontroller's memory using *OpenOCD*  
-> The download is performed using the following instructions:  
-> **flash: all**  
-> **openocd -f interface/stlink.cfg -f target/$(*TRGT_CFG*).cfg -c "program $(*BUILD_DIR*)/$(*TARGET*).elf verify reset exit"**
+| Вывод STM32 | Назначение | Примечание |
+| :--- | :--- | :--- |
+| **PA6** | Сервопривод SG90 (ШИМ) | Управление положением жалюзи (`0–90°`) |
+| **PA3** | Фоторезистор (АЦП) | Освещённость `0–100 %` |
+| **PC0** | Потенциометр 1 (ручной режим) | Угол `0–90°` |
+| **PC3** | Потенциометр 2 (настройка параметров) | Регулировка выбранного параметра |
+| **PB0** | Кнопка 1 | Режимы / Вкл-Выкл |
+| **PB1** | Кнопка 2 | Настройки / выбор параметра |
+| **PB2, PB5, PB6, PB8, PB9** | Светодиоды индикации | Состояние, режимы, настройка |
 
-**NAME.svd** - is unique for each device, located in device folders, has the .svd extension, and is required to view device memory via VSCode.
+### Используемая периферия
+* **ADC1 + DMA2:** периодический опрос каналов освещённости и потенциометров с фильтрацией.
+* **TIM3:** формирование ШИМ-сигнала для сервопривода и обновление текущего угла к целевому.
+* **SysTick:** отсчёт интервалов (`100 мс`), антидребезг и длительность удержания кнопок (`2000 мс`).
+* **EXTI:** обработка нажатий кнопок `PB0` и `PB1`.
 
-**startup_stm32fYYxx.s** - has the extension .s, is an assembler file that contains all possible interrupt vectors for the STM32F429ZI microcontroller. It is necessary for tracking interrupts and calling their handlers.
+### Разбор директорий и файлов репозитория
+#### [Software](./Software)
+* `Core/Inc/variables.h`, `Core/Src/variables.c` — константы, `enum` и глобальные `volatile`-переменные.
+* `Core/Inc/init.h`, `Core/Src/init.c` — инициализация тактирования, GPIO, АЦП, DMA, таймеров и прерываний.
+* `Core/Inc/it_handlers.h`, `Core/Src/it_handlers.c` — обработчики прерываний и обновление светодиодов.
+* `Core/Src/main.c` — основной цикл и логика режимов.
+#### [MCUViewer](./MCUViewer)
+* [`Control.mcuv`](./MCUViewer/Control.mcuv) — файл конфигурации для мониторинга переменных в реальном времени.
+#### [Docs](./Docs)
+* [`Course_work_CMPT.pdf`](./Docs/Course_work_CMPT.pdf) — пояснительная записка / материалы курсового проекта.
+* [`Data_flow_diagram.pdf`](./Docs/Data_flow_diagram/Data_flow_diagram.pdf) — диаграмма потоков данных.
+* [`Functional_diagram.pdf`](./Docs/Functional_diagram/Functional_diagram.pdf) — функциональная схема.
+* [`Principal_diagram.pdf`](./Docs/Principal_diagram/Principal_diagram.pdf) — принципиальная схема.
+* [`State_machine_diagram.pdf`](./Docs/State_machine_diagram/State_machine_diagram.pdf) — диаграмма конечного автомата.
+* [`Structural_diagram.pdf`](./Docs/Structural_diagram/Structural_diagram.pdf) — структурная схема.
+#### [Demo](./Demo)
+* [`work_of_system.mp4`](./Demo/work_of_system.mp4) — видеообзор работы системы.
 
-**CMSIS/Include** - is a folder containing header files necessary for the correct operation of the microcontroller core.
+---
 
-**CMSIS/Devices** - contains folders that have names corresponding to the names of the microcontroller series. In turn, these directories are divided into **Inc** and **Src**.<br/> 
-> - The **Src** contains executable files, one of which is described below **system_stm32fYxx.c**.<br/>
-> - The **Inc** contains the header files necessary for working with the devices included in the microcontroller (*Peripherals*). ***These files contain all the preprocessor directives needed to work with microcontrollers***
-<br/>
-
-**system_stm32f4xx.c** - a file describing system settings. This file contains a description of two functions SystemInit() and SystemCoreClockUpdate(), which are necessary for the correct setting of the core clock and for the hardware calculation of floating-point numbers (*only for controllers that have a hardware FPU*).
+## Инструкция по работе с репозиторием
+1. Клонируйте репозиторий в путь без кириллицы и пробелов:
+   ```bash
+   git clone [https://github.com/Maria-Sobachkina/Kursovaya.git](https://github.com/Maria-Sobachkina/Kursovaya.git)
