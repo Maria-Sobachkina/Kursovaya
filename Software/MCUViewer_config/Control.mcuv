@@ -1,0 +1,229 @@
+{
+  "format": "mcuviewer-project",
+  "schema_version": 3,
+  "app_version": "1.4.0",
+  "id": "ee6c4f06-5f63-4989-b8a8-78e1c16129b0",
+  "elf": {
+    "path": "../../../../../../../../Laboratory_Practice/build_F429ZI/STM32F429ZI.elf"
+  },
+  "viewer": {
+    "viewport_width_ms": 200000.0
+  },
+  "trace": {
+    "channels": [
+      {
+        "name": "CH0"
+      },
+      {
+        "name": "CH1"
+      },
+      {
+        "name": "CH2"
+      },
+      {
+        "name": "CH3"
+      },
+      {
+        "name": "CH4"
+      },
+      {
+        "name": "CH5"
+      },
+      {
+        "name": "CH6"
+      },
+      {
+        "name": "CH7"
+      },
+      {
+        "name": "CH8"
+      },
+      {
+        "name": "CH9"
+      }
+    ]
+  },
+  "machine": {
+    "viewer_probe_serial": "066BFF313432524E43011843"
+  },
+  "variables": [
+    {
+      "name": "current_angle",
+      "address": "0x2000003C",
+      "type": "f32",
+      "color": "#B8E0433B"
+    },
+    {
+      "name": "current_servo_speed_deg_per_ms",
+      "address": "0x20000040",
+      "type": "f32",
+      "color": "#66F28C17"
+    },
+    {
+      "name": "light_percent",
+      "address": "0x20000036",
+      "type": "u16",
+      "color": "#DD2981BD"
+    },
+    {
+      "name": "light_threshold",
+      "type": "u16",
+      "color": "#E95FC0C5"
+    },
+    {
+      "name": "protect_angle",
+      "address": "0x20000004",
+      "type": "f32",
+      "color": "#18CD2569"
+    },
+    {
+      "name": "servo_speed_deg_per_ms",
+      "address": "0x20000008",
+      "type": "f32",
+      "color": "#1C38DBFE"
+    },
+    {
+      "name": "setting_param",
+      "address": "0x2000002E",
+      "type": "u8",
+      "color": "#0AF7E055",
+      "interpretation": "enum"
+    },
+    {
+      "name": "settings_active",
+      "address": "0x2000002F",
+      "type": "u8",
+      "color": "#45F3CE91",
+      "interpretation": "enum"
+    },
+    {
+      "name": "sys_state",
+      "address": "0x2000002C",
+      "type": "u8",
+      "color": "#C8F934B3",
+      "interpretation": "enum"
+    },
+    {
+      "name": "target_angle",
+      "address": "0x20000038",
+      "type": "f32",
+      "color": "#73F6DD68"
+    },
+    {
+      "name": "work_mode",
+      "address": "0x2000002D",
+      "type": "u8",
+      "color": "#11C1A43F",
+      "interpretation": "enum"
+    }
+  ],
+  "groups": [
+    {
+      "name": "new",
+      "plots": [
+        {
+          "name": "new plot0",
+          "type": "table",
+          "visible": false
+        },
+        {
+          "name": "new plot1",
+          "series": [
+            {
+              "variable": "current_angle"
+            }
+          ]
+        },
+        {
+          "name": "new plot2",
+          "series": [
+            {
+              "variable": "target_angle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "new sampling group",
+      "trigger": {
+        "source": "light_percent"
+      },
+      "plots": [
+        {
+          "name": "Information of system",
+          "type": "table",
+          "series": [
+            {
+              "variable": "light_threshold"
+            },
+            {
+              "variable": "protect_angle"
+            },
+            {
+              "variable": "servo_speed_deg_per_ms"
+            },
+            {
+              "variable": "setting_param"
+            },
+            {
+              "variable": "settings_active"
+            },
+            {
+              "variable": "sys_state"
+            },
+            {
+              "variable": "work_mode"
+            }
+          ]
+        },
+        {
+          "name": "light",
+          "series": [
+            {
+              "variable": "light_percent"
+            }
+          ]
+        },
+        {
+          "name": "new plot",
+          "visible": false,
+          "series": [
+            {
+              "variable": "target_angle"
+            }
+          ]
+        },
+        {
+          "name": "new plot0",
+          "visible": false
+        },
+        {
+          "name": "new plot3",
+          "visible": false,
+          "series": [
+            {
+              "variable": "current_angle"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "series": [
+            {
+              "variable": "current_angle",
+              "visible": false
+            },
+            {
+              "variable": "current_servo_speed_deg_per_ms"
+            },
+            {
+              "variable": "servo_speed_deg_per_ms",
+              "visible": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
